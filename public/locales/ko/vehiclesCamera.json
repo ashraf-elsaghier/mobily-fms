@@ -1,0 +1,13 @@
+{
+  "drivers_name": "운전자 이름",
+  "plate_number": "차량 번호판",
+  "serial_number": "일련번호",
+  "license_number": "라이선스 번호",
+  "history_playback": "히스토리 재생",
+  "show_camera": "카메라 표시",
+  "camera": "카메라",
+  "view_playback": "재생 기록 보기",
+  "skip_tour": "투어 건너뛰기",
+  "back": "뒤로",
+  "next": "다음"
+}

@@ -1,0 +1,84 @@
+kind: pipeline
+type: docker
+name: deploy-service
+# REQUIREMENT:
+# - DRONE SERVER: 1) Add config file > drone-ci/deploy-config/servers.csv, 2) create ssh key, store it to ~/.ssh/drone_deploy_key
+# - REMOTE SERVER: 1) add user [deploy] 2) give privileges to execute 3) set ssh with no password, 4) add DRONE public key to authorized 
+# - REMOTE SERVER: 1) add ~/drone-ci/deploy-services/droneci_services_deploy.sh to root user
+# - REMOTE SERVER: 1) make shortcut in [deploy] user > ln -s /home/saferoad/drone-ci/deploy-services/droneci_services_deploy.sh ~/droneci_services_deploy.sh
+# - REMOTE SERVER: 2) Configure sudoers to allow deploy user to chown without password, sudo visudo, add to the end > deploy ALL=(ALL) NOPASSWD: /bin/chown
+trigger:
+  branch:
+    include:
+      - main
+      - dev
+      - development
+      - stage
+      - production
+steps:
+  - name: deploy to servers
+    image: alpine:latest
+    environment:
+      PROJECT_NAME: traefik
+    volumes:
+      - name: ssh_keys
+        path: /root/.ssh
+      - name: deploy_config
+        path: /deploy
+    commands:
+      - apk add --no-cache openssh-client
+      - chmod 600 /root/.ssh/*
+      - |
+        matched=0
+        skipped=0
+        
+        while IFS=',' read -r host_ip allowed_deployments code_lan service_type || [ -n "$host_ip" ]; do
+          # Skip empty lines and header
+          [ -z "$host_ip" ] || [ "$host_ip" = "host_ip" ] && continue
+          
+          current_deployment="${DRONE_REPO_NAME}/${DRONE_BRANCH}"
+          
+          # Check if this server allows this deployment
+          if ! echo "$allowed_deployments" | grep -q "$current_deployment"; then
+            skipped=$((skipped + 1))
+            continue
+          fi
+          
+          matched=$((matched + 1))
+          echo "Deploying to $host_ip ($current_deployment)"
+          
+          # SSH and execute deployment
+          ssh -i /root/.ssh/drone_deploy_key -o LogLevel=QUIET -o StrictHostKeyChecking=no deploy@$host_ip /bin/bash <<ENDSSH
+        echo "✨$host_ip: ▶️ Deploying $current_deployment, server: $host_ip..."
+        
+        # Fix ownership before deployment - try both possible paths
+        REPO_PATH="/home/saferoad/docker_images/saferoad_fms_web/${DRONE_BRANCH}_branch"
+        if [ ! -d "\$REPO_PATH" ]; then
+          REPO_PATH="/home/saferoad/docker_images/saferoad_fms_web/${DRONE_BRANCH}"
+        fi
+        
+        if [ -d "\$REPO_PATH" ]; then
+          echo "🔧 Fixing ownership for \$REPO_PATH..."
+          sudo chown -R deploy:deploy "\$REPO_PATH" || {
+            echo "⚠️ Warning: Could not fix ownership. Continuing anyway..."
+          }
+        else
+          echo "⚠️ Warning: Repository path does not exist yet: \$REPO_PATH"
+        fi
+        
+        ~/droneci_services_deploy.sh $host_ip ${DRONE_REPO_NAME} ${DRONE_BRANCH} $code_lan $service_type
+        echo "✨$host_ip: ✅ Complete Deploy $current_deployment Successfully..."
+        ENDSSH
+        
+        done < /deploy/servers.csv
+        
+        echo ""
+        echo "📊 Deployment Summary: $matched server(s) matched, $skipped server(s) skipped"
+
+volumes:
+  - name: ssh_keys
+    host:
+      path: /home/saferoad/.ssh
+  - name: deploy_config
+    host:
+      path: /home/saferoad/drone-ci/deploy-config

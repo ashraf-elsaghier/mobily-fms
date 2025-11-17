@@ -1,0 +1,13 @@
+{
+  "drivers_name": "驾驶员名",
+  "plate_number": "车牌号",
+  "serial_number": "序列号",
+  "license_number": "许可证编号",
+  "history_playback": "历史回放",
+  "show_camera": "显示摄像头",
+  "camera": "摄像头",
+  "view_playback": "查看历史回放",
+  "skip_tour": "跳过向导",
+  "back": "返回",
+  "next": "下一步"
+}

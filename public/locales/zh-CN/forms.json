@@ -1,0 +1,45 @@
+{
+    "Add_Maintenance_Plan": "添加维护计划",
+    "Full_Name": "全名",
+    "First_Name":"名",
+    "Last_Name":"姓",
+    "Date_of_Birth":"出生日期:",
+    "Nationality":"国籍",
+    "Upload_Image":"上传图片",
+    "Selected_Vehicle_Plate_Number":"所选车牌号",
+    "Wasl_Integration":"Wasl集成（可选）",
+    "Identity_Number":"识别号码",
+    "Date_Of_Birth_Hijri":"出生日期",
+    "Mobile_Number":"手机号码",
+    "Name": "名字",
+    "Phone_Number": "电话号码",
+    "Phone": "电话",
+    "Email": "邮件",
+    "Department": "部门",
+    "Licence_Number": "许可证编号",
+    "Licence_Expiration_Date": "许可证到期日",
+    "RFID": "RFID",
+    "Wasl Integration": "Wasl集成",
+    "Exist": "存在",
+    "Non_Exist": "不存在",
+    "Add_Driver": "添加驾驶员",
+    "Car_Wash": "洗车",
+    "Bettery_Check": "电池检查",
+    "Fixed": "固定的",
+    "Still": "还",
+    "By Mileage":"按里程",
+    "By Fixed Date":"按固定日期",
+    "By Working Hours":"按工作时长",
+    "Update_Driver_Plan":"更新驾驶员计划",
+    "Sign_In":"登录"
+
+
+
+
+
+
+
+
+
+
+}
